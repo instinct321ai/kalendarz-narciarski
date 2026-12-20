@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Kalendarz narciarski</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+@font-face{
+  font-family:"Noirden";
+  src:local("Noirden"),url("./fonts/Noirden.woff2") format("woff2"),url("./fonts/Noirden.woff") format("woff");
+  font-style:normal;font-weight:100 900;font-display:swap;
+}
+:root{--bg:#f4f7fb;--card:#fff;--tx:#10202f;--mut:#5d6b7a;--bd:#d9e2ec;--ac:#0b6bcb;--hl:#e8f2ff;--live:#d6336c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1621;--card:#16212f;--tx:#e8eef5;--mut:#93a3b5;--bd:#27374a;--ac:#5aa9ff;--hl:#18304d;--live:#ff6b9a}}
+:root[data-theme="dark"]{--bg:#0e1621;--card:#16212f;--tx:#e8eef5;--mut:#93a3b5;--bd:#27374a;--ac:#5aa9ff;--hl:#18304d;--live:#ff6b9a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:.2rem 0}
+.lang{display:flex;gap:6px;justify-content:flex-end}
+.sub{color:var(--mut);font-size:.9rem;margin-bottom:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:6px 12px;font-size:.85rem;cursor:pointer}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:.9rem;color:var(--mut)}
+.tools button{border:0;background:none;color:var(--ac);cursor:pointer;font-size:.9rem}
+details{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:8px;overflow:hidden}
+details.today{border-color:var(--ac);background:var(--hl)}
+details.past{opacity:.55}
+summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+summary::-webkit-details-marker{display:none}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.city{font-weight:700;font-size:1.05rem}
+.date{color:var(--mut);font-size:.88rem}
+.tags{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.tag{font-size:.72rem;border:1px solid var(--bd);border-radius:6px;padding:1px 6px;color:var(--mut)}
+.badge{font-size:.7rem;font-weight:700;color:#fff;background:var(--live);border-radius:6px;padding:2px 7px;text-transform:uppercase}
+.badge.next{background:var(--ac)}
+.chev{transition:transform .2s;color:var(--mut)}
+details[open] .chev{transform:rotate(90deg)}
+.list{border-top:1px solid var(--bd);padding:6px 14px 10px}
+.row{display:flex;gap:10px;padding:6px 0;border-bottom:1px dashed var(--bd)}
+.row:last-child{border:0}
+.time{font-variant-numeric:tabular-nums;font-weight:700;min-width:46px}
+.row.c .what{font-weight:600}
+.what small{display:block;color:var(--mut);font-weight:400}
+.empty{text-align:center;color:var(--mut);padding:30px 0}
+footer{color:var(--mut);font-size:.8rem;margin:18px 0}
+html{background:var(--bar)}
+:root{--bar:#0b2a4a;--bg:#e3ebf4;--onac:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bar:#050c14;--onac:#06101b}}
+:root[data-theme="dark"]{--bar:#050c14;--onac:#06101b}
+body{min-height:100vh}
+.bar{background:var(--bar);color:#fff;border-bottom:3px solid var(--ac)}
+.bar .in{max-width:760px;margin:0 auto;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.bar h1{margin:0;font-size:1.2rem;color:#fff}
+.bar .lang{background:rgba(255,255,255,.14);border-radius:99px;padding:3px;gap:2px}
+.bar .lang .chip{background:transparent;border:0;color:#fff;font-weight:700;padding:7px 16px}
+.bar .lang .chip.on{background:#fff;color:#0b2a4a}
+.sub{background:var(--ac);color:var(--onac);font-size:1rem;font-weight:600;border-radius:14px;padding:13px 15px;margin:14px 0}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px 14px 8px;margin:14px 0;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.label{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);font-weight:700;margin:0 0 9px}
+#lb2{margin:20px 2px 9px}
+details{border-left:5px solid var(--bd);box-shadow:0 1px 3px rgba(0,0,0,.1);margin-bottom:10px}
+details.today{border-left-color:var(--ac)}
+.list{background:rgba(127,127,127,.07)}
+.tabs{background:var(--card);border-bottom:1px solid var(--bd)}
+.tabs .in{max-width:760px;margin:0 auto;padding:0 8px;display:flex;gap:4px;overflow-x:auto}
+.tab{background:none;border:0;border-bottom:3px solid transparent;color:var(--mut);font-size:.95rem;font-weight:600;padding:11px 12px 9px;cursor:pointer;white-space:nowrap}
+.tab.on{color:var(--tx);border-bottom-color:var(--ac)}
+:root{--bar:#24526D;--bg:#D9E0DE;--card:#fff;--tx:#17313f;--mut:#5f6f77;--bd:#b7c3c3;--ac:#24526D;--hl:#e9eff0;--onac:#fff;--live:#5A7788}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bar:#24526D;--bg:#101c24;--card:#182b37;--tx:#D9E0DE;--mut:#9aabb3;--bd:#2c4553;--ac:#7fa3b8;--hl:#1e3a4a;--onac:#0f1d26;--live:#5A7788}}
+:root[data-theme="dark"]{--bar:#24526D;--bg:#101c24;--card:#182b37;--tx:#D9E0DE;--mut:#9aabb3;--bd:#2c4553;--ac:#7fa3b8;--hl:#1e3a4a;--onac:#0f1d26;--live:#5A7788}
+.chip.on{color:var(--onac)}
+.bar{border-bottom-color:#5A7788}
+.bar .lang .chip.on{background:#D9E0DE;color:#24526D}
+footer a{color:var(--ac)}
+
+/* --- interakcje --- */
+.chip,.tab,.tools button,.fab{user-select:none;-webkit-tap-highlight-color:transparent}
+.chip,.tools button,.fab{transition:translate .2s ease-out,scale .12s,background-color .2s,color .2s,border-color .2s}
+.chip:active,.tab:active,.tools button:active,.fab:active{scale:.94}
+.panel .chip{touch-action:none;cursor:grab}
+.chip.drg{position:relative;z-index:30;cursor:grabbing;box-shadow:0 8px 20px rgba(0,0,0,.3);scale:1.06;translate:none!important;transition:none}
+.tabs .in{position:relative}
+.tab.on{border-bottom-color:transparent}
+.ind{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--ac);border-radius:3px 3px 0 0;transition:transform .35s cubic-bezier(.3,1.3,.5,1),width .35s}
+.mw{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1),visibility 0s .35s}
+.mw.open{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.mw>div{overflow:hidden;min-height:0}
+.mw .chips{margin:0 0 10px;padding:2px}
+.panel .chip.more{display:inline-flex;align-items:center;gap:6px;border-style:dashed;cursor:pointer;touch-action:auto}
+.more svg path{stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none}
+.more .v{transform-box:view-box;transform-origin:8px 8px;transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+.more[aria-expanded=true] .v{transform:rotate(90deg) scaleY(0)}
+.tb{display:flex;gap:14px;align-items:center}
+.tools button{display:inline-flex;align-items:center;gap:5px;font-family:inherit}
+#sort svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+#sort.d svg{transform:rotate(180deg)}
+#count{font-variant-numeric:tabular-nums}
+.time.w2{min-width:104px}
+details.closing .chev{transform:none}
+details,.panel{position:relative}
+details::after,.panel::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(220px circle at var(--mx,-999px) var(--my,-999px),rgba(127,127,127,.2),transparent 70%)}
+@media (hover:hover){details:hover::after,.panel:hover::after{opacity:1}}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;height:48px;padding:0 14px;border:0;border-radius:99px;background:var(--ac);color:var(--onac);box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer;font:600 .9rem system-ui,sans-serif}
+.fab svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.fab span{max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .3s cubic-bezier(.2,.8,.2,1),margin .3s}
+.fab:hover span,.fab:focus-visible span{max-width:200px;margin-left:8px}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+.upd{color:var(--mut);font-size:.8rem;margin:0 0 24px}.upd.warn{color:#b45309;font-weight:600}.upd ul{margin:6px 0 0;padding-left:18px}.upd summary{padding:6px 12px}.upd details{border-left-width:1px}
+
+/* === redesign: aplikacja sportowa === */
+:root{--bar:#111827;--bg:#f7f7f5;--card:#fff;--tx:#111827;--mut:#6b7280;--bd:#e5e7eb;--ac:#0055ff;--hl:#eef3ff;--onac:#fff;--live:#0055ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bar:#05070a;--bg:#0b0f14;--card:#12171e;--tx:#f3f4f6;--mut:#9ca3af;--bd:#252c36;--ac:#4d8dff;--hl:#14213d;--onac:#fff;--live:#4d8dff}}
+:root[data-theme="dark"]{--bar:#05070a;--bg:#0b0f14;--card:#12171e;--tx:#f3f4f6;--mut:#9ca3af;--bd:#252c36;--ac:#4d8dff;--hl:#14213d;--onac:#fff;--live:#4d8dff}
+body{font-family:Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+button{font-family:inherit}
+main{padding:12px 16px}
+.sub,.label{display:none}
+.bar{border-bottom:0}
+.bar .in{padding:12px 16px}
+.bar h1{font-size:1.1rem;font-weight:800;letter-spacing:-.01em}
+.bar .lang{background:none;padding:0;gap:16px;border-radius:0}
+.bar .lang .chip,.bar .lang .chip.on{background:none;border:0;border-radius:0;padding:4px 0;font-size:.85rem;font-weight:600;color:rgba(255,255,255,.6)}
+.bar .lang .chip.on{color:#fff;font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.tab{font-weight:700;font-size:.9rem;text-transform:uppercase;letter-spacing:.02em}
+.tab.on{color:var(--ac)}
+.ind{height:3px;border-radius:0}
+.panel{background:none;border:0;box-shadow:none;border-radius:0;padding:0;margin:12px 0 0}
+.panel::after{display:none}
+#chips,#chips2{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;margin:-4px -16px;padding:6px 16px}
+#chips::-webkit-scrollbar,#chips2::-webkit-scrollbar{display:none}
+#chips>div{display:none}
+.mw .chips{margin:-4px -16px;padding:6px 16px}
+.panel .chip{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:6px;padding:6px 12px;font-size:.82rem;font-weight:600;white-space:nowrap;touch-action:pan-x}
+.panel .chip.on{background:var(--tx);border-color:var(--tx);color:var(--bg)}
+.panel .chip.more{border:0;background:none;color:var(--mut);padding:6px 4px;border-radius:0;touch-action:pan-x}
+.panel .chip.more:hover{color:var(--tx);text-decoration:underline}
+.tools{display:flex;justify-content:space-between;align-items:center;margin:10px 0 8px;padding:0;font-size:.85rem}
+#count{color:var(--tx);font-weight:700}
+.tools .tb{gap:6px}
+.tools .tb button{border:1px solid var(--bd);background:none;color:var(--tx);border-radius:6px;padding:4px 10px;font-size:.8rem;font-weight:600}
+.tools .tb button.on{background:var(--tx);border-color:var(--tx);color:var(--bg)}
+#list{background:var(--card);border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);margin:0 -16px}
+#lb2{display:none}
+details{background:none;border:0;border-bottom:1px solid var(--bd);border-left:4px solid transparent;border-radius:0;box-shadow:none;margin:0}
+details:last-child{border-bottom:0}
+details.today{background:var(--hl);border-left-color:var(--ac)}
+details.past{opacity:.5}
+summary{padding:10px 16px 10px 12px;gap:2px}
+.city{font-size:1rem;font-weight:700}
+.date{font-size:.85rem}
+.tag{border:0;background:var(--bg);border-radius:4px;font-weight:600;padding:2px 6px}
+.badge{background:var(--ac);color:#fff;border-radius:4px;letter-spacing:.05em;padding:2px 6px}
+.badge.next{background:none;color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.list{background:none;border-top:0;padding:0 16px 10px 12px}
+.row{padding:6px 0}
+.time{font-weight:700}
+footer,.upd{font-size:.75rem}
+.fab{height:36px;padding:0 14px 0 11px;background:var(--tx);color:var(--bg);box-shadow:0 2px 10px rgba(0,0,0,.25);font-family:inherit;font-weight:700}
+.fab span{max-width:none;margin-left:6px}
+
+/* Editorial Swiss timetable redesign */
+:root{--bg:#fff;--card:#fff;--tx:#111;--mut:#6b7280;--bd:#ececec;--ac:#111;--hl:#fafafa;--onac:#fff;--live:#111;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#fff;--card:#fff;--tx:#111;--mut:#6b7280;--bd:#ececec;--ac:#111;--hl:#fafafa;--onac:#fff;--live:#111}}
+:root[data-theme="dark"]{--bg:#fff;--card:#fff;--tx:#111;--mut:#6b7280;--bd:#ececec;--ac:#111;--hl:#fafafa;--onac:#fff;--live:#111}
+html,body{background:#fff!important;color:#111;font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
+body{padding-bottom:calc(44px + env(safe-area-inset-bottom,0px))}
+.bar{background:#fff;color:#111;border:0}
+.bar .in{padding:15px 16px 13px;flex-wrap:nowrap;max-width:760px}
+.bar h1{color:#111;font-size:1.12rem;font-weight:600;letter-spacing:-.035em;white-space:nowrap}
+.bar .lang{gap:12px;flex:none}
+.bar .lang .chip,.bar .lang .chip.on{color:#6b7280;font-size:.78rem;font-weight:500;padding:3px 0}
+.bar .lang .chip.on{color:#111;font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.tabs{background:#fff;border-bottom:1px solid #ececec}
+.tabs .in{padding:0 16px;gap:18px;overflow:visible}
+.tab{flex:1;min-width:0;white-space:normal;text-align:left;text-transform:none;letter-spacing:-.02em;font-size:clamp(.78rem,3.3vw,.94rem);font-weight:500;line-height:1.2;padding:12px 0 13px;color:#6b7280;border:0}
+.tab.on{color:#111}.ind{height:2px;background:#111;border-radius:0}
+main{max-width:760px;padding:12px 16px 0}
+.panel{margin:0;padding:0}.chips,#chips,#chips2{margin:0;padding:5px 0;gap:13px;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+.panel .chip{border:0;background:transparent;color:#6b7280;border-radius:0;padding:5px 0;font-size:.8rem;font-weight:500}
+.panel .chip.on{background:transparent;color:#111;border:0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.panel .chip.more{padding-left:0;color:#6b7280}.mw .chips{margin:0;padding:5px 0}
+.tools{margin:9px 0 10px;color:#6b7280;font-size:.78rem;gap:8px}
+#count{color:#111;font-weight:600}.tools .tb{gap:12px}
+.tools .tb button{border:0;background:none;color:#6b7280;border-radius:0;padding:3px 0;font-size:.76rem;font-weight:500}
+.tools .tb button.on{background:none;color:#111;text-decoration:underline;text-underline-offset:3px}
+#list{margin:0;border:0;background:#fff}
+details{margin:0;border:0;border-bottom:1px solid #ececec;border-left:0;border-radius:0;background:#fff;box-shadow:none}
+details:last-child{border-bottom:1px solid #ececec}details.today{background:#fafafa;border-left:2px solid #111}
+details.past{opacity:.48}
+summary{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:0;padding:12px 0 12px 10px;min-height:62px}
+.datecol{display:flex;flex-direction:column;align-items:flex-start;line-height:1.05;color:#6b7280}
+.datecol b{font-size:1.1rem;line-height:1.1;color:#111;font-weight:600}.datecol span{font-size:.62rem;font-weight:600;letter-spacing:.045em;margin-top:3px}
+.eventcol{min-width:0}.top{align-items:center;gap:8px}.city{font-size:.91rem;font-weight:600;letter-spacing:-.015em;display:flex;align-items:center;gap:7px;min-width:0}
+.flag{display:inline-block;width:18px;height:12px;object-fit:cover;border-radius:2px;border:1px solid rgba(0,0,0,.1);flex:none}
+.status{display:flex;align-items:center;gap:8px;flex:none}.chev{font-size:1rem;color:#9ca3af}.tags{gap:5px;margin-top:3px}.tag{border:0;background:none;border-radius:0;padding:0;color:#6b7280;font-size:.68rem;font-weight:400}
+.badge{font-size:.58rem;font-weight:700;letter-spacing:.06em;color:#111;background:none;border-radius:0;padding:0}.badge:before{content:' ';display:inline-block;width:5px;height:5px;border-radius:50%;background:#111;margin:0 5px 1px 0}.badge.next{color:#6b7280}.badge.next:before{background:#6b7280}
+.list{padding:0 0 10px 66px;background:none;border:0}.row{gap:10px;padding:6px 0;border-bottom:1px solid #ececec}.row:last-child{border:0}.time{min-width:46px;font-weight:600;font-size:.82rem}.what{font-size:.82rem}.what small{font-size:.72rem;color:#6b7280}
+.fab{height:30px;padding:0 10px;background:#fff;color:#111;border:1px solid #ececec;box-shadow:none;border-radius:3px;font-size:.75rem;font-weight:600;bottom:calc(12px + env(safe-area-inset-bottom,0px));right:16px;opacity:0;pointer-events:none;transition:opacity .2s}
+.fab.visible{opacity:1;pointer-events:auto}.fab svg{width:14px;height:14px}.fab span{max-width:none;margin-left:4px}
+footer,.upd{font-size:.72rem;color:#6b7280;line-height:1.5}footer{margin:20px 0 12px}footer a{color:#111}
+@media(max-width:390px){.bar h1{font-size:1rem}.bar .lang{gap:9px}.tabs .in{gap:12px}.tab{font-size:.78rem}.city{font-size:.84rem}}
+
+
+/* Small targeted polish */
+html,body,button,input,select,textarea,*{font-family:"Noirden","Space Grotesk",sans-serif}
+.datecol,.datecol b,.datecol span,.time,#count{font-variant-numeric:tabular-nums}
+.flag{display:inline-block;width:18px;height:12px;flex:0 0 18px;vertical-align:middle;border-radius:2px;border:1px solid rgba(0,0,0,.12);overflow:hidden}
+.city{gap:9px}
+.bar .in{padding-top:17px;padding-bottom:15px}
+.tabs .in{padding-top:2px}
+main{padding-top:16px}
+.sub{margin-top:16px;margin-bottom:16px}
+.panel{margin-top:16px;margin-bottom:16px}
+.chips,#chips,#chips2{padding-top:7px;padding-bottom:7px}
+.tools{margin-top:13px;margin-bottom:14px}
+#list{margin-top:4px}
+summary{padding-top:15px;padding-bottom:15px}
+.list{padding-top:5px;padding-bottom:13px}
+.row{padding-top:8px;padding-bottom:8px}
+details.today .list{padding-top:11px;padding-bottom:15px}
+details.today .row:first-child{padding-top:10px;padding-bottom:10px}
+.panel .chip.more{padding-right:7px;white-space:nowrap}
+.fab{font-family:inherit}
+@media(max-width:390px){.city{gap:8px}}
+
+/* System dark mode: explicit surface and text colors; no inversion. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #0d0e11;
+    --surface: #0d0e11;
+    --row: #0d0e11;
+    --card: #0d0e11;
+    --bar: #0d0e11;
+    --hl: #0d0e11;
+    --tx: #ffffff;
+    --mut: #a1a1aa;
+    --bd: #2a2d35;
+    --ac: #ffffff;
+    --onac: #0d0e11;
+    --live: #ffffff;
+  }
+
+  html, body, main,
+  .bar, .bar .in,
+  .tabs, .tabs .in,
+  .panel, .chips, #chips, #chips2, .mw, .mw > div,
+  .tools, #list, details, details.today, details.past,
+  details > summary, .list, .row, footer, .upd {
+    background-color: #0d0e11 !important;
+    color: #ffffff !important;
+    border-color: #2a2d35 !important;
+    box-shadow: none;
+  }
+
+  /* Filter, sort, toggle and language controls */
+  button, .chip, .panel .chip, .panel .chip.on, .panel .chip.more,
+  .tools button, .tools .tb button, .tools .tb button.on,
+  .bar .lang .chip, .bar .lang .chip.on {
+    background-color: #1a1c21 !important;
+    color: #ffffff !important;
+    border: 1px solid #2e323b !important;
+  }
+  .panel .chip.on, .tools .tb button.on, .bar .lang .chip.on {
+    background-color: #1a1c21 !important;
+    color: #ffffff !important;
+    border-color: #2e323b !important;
+  }
+
+  h1, .bar h1, .tab.on, .bar .lang .chip.on,
+  #count, .datecol b, .city, .what, .time, .badge,
+  .eventcol, .top, .status {
+    color: #ffffff !important;
+  }
+  .date, .datecol, .datecol span, .tag, .chev,
+  .what small, .tab, .bar .lang .chip,
+  .label, .tools, footer, footer a, .upd,
+  .badge.next {
+    color: #a1a1aa !important;
+  }
+
+  .sub { background: #0d0e11 !important; color: #ffffff !important; border-color: #2a2d35 !important; }
+  .ind { background: #ffffff !important; }
+  #list, details { border-color: #2a2d35 !important; }
+  details.today { background: #0d0e11 !important; border-left-color: #2e323b !important; }
+  .list { background: #0d0e11 !important; border-color: #2a2d35 !important; }
+  .row { background: #0d0e11 !important; border-bottom-color: #2a2d35 !important; }
+  .badge:before { background: #ffffff !important; }
+  .badge.next:before { background: #a1a1aa !important; }
+  .fab { background: #1a1c21 !important; color: #ffffff !important; border: 1px solid #2e323b !important; }
+
+  /* Keep each flag's original SVG/image colors. */
+  .flag, .flag img, img.flag { filter: none !important; opacity: 1 !important; }
+}
+.upd details { margin-top: 4px; }
+.upd details > summary { display: list-item; list-style: disclosure-closed inside; min-height: 0; padding: 6px 0; }
+.upd details[open] > summary { list-style-type: disclosure-open; }
+</style>
+</head>
+<body>
+<main>
+<div class="lang" id="lang"></div><h1 id="h1">⛷️ Kalendarz skoków narciarskich</h1>
+<div class="sub" id="sub"></div>
+<div class="chips" id="chips"></div>
+<div class="tools"><span id="count"></span><button id="past"></button></div>
+<div id="list"></div>
+<footer>Godziny w czasie polskim. Dane: <a href="https://www.skijumping.pl/kalendarz-kibica">skijumping.pl/kalendarz-kibica</a> (stan na 12.12.2026). Do 6 lutego pełne godziny; dalej, do końca sezonu (21 marca, Planica), same dni konkursów PŚ, PŚ Pań i MŚ Falun, bez godzin i bez PK/FIS Cup/Alpen Cup.</footer>
+</main>
+<script>
+const COMP={PS:"Puchar Świata",LPS:"PŚ Pań",COC:"Puchar Kontynentalny",ICOC:"PI Pań",FC:"FIS Cup",AC:"Alpen Cup",LAC:"Alpen Cup Pań",MSJ:"MŚ Juniorów",MS:"Mistrzostwa Świata"};
+const CC={"Notodden":["Norwegia","🇳🇴"],"Lillehammer":["Norwegia","🇳🇴"],"Titisee-Neustadt":["Niemcy","🇩🇪"],"Oberstdorf":["Niemcy","🇩🇪"],"Garmisch-Partenkirchen":["Niemcy","🇩🇪"],"Klingenthal":["Niemcy","🇩🇪"],"Willingen":["Niemcy","🇩🇪"],"Ruka":["Finlandia","🇫🇮"],"Seefeld":["Austria","🇦🇹"],"Innsbruck":["Austria","🇦🇹"],"Bischofshofen":["Austria","🇦🇹"],"Engelberg":["Szwajcaria","🇨🇭"],"Predazzo":["Włochy","🇮🇹"],"Chaux-Neuve":["Francja","🇫🇷"],"Ljubno":["Słowenia","🇸🇮"],"Zhangjiakou":["Chiny","🇨🇳"],"Zakopane":["Polska","🇵🇱"],"Szczyrk":["Polska","🇵🇱"],"Sapporo":["Japonia","🇯🇵"],"Zao":["Japonia","🇯🇵"],"Otepää":["Estonia","🇪🇪"],"Rasnov":["Rumunia","🇷🇴"],"Lake Placid":["USA","🇺🇸"],"Lahti":["Finlandia","🇫🇮"],"Vikersund":["Norwegia","🇳🇴"],"Villach":["Austria","🇦🇹"],"Kranj":["Słowenia","🇸🇮"],"Falun":["Szwecja","🇸🇪"],"Oslo":["Norwegia","🇳🇴"],"Planica":["Słowenia","🇸🇮"],"Beaver Creek":["USA","🇺🇸"],"Sun Valley":["USA","🇺🇸"],"Val d'Isère":["Francja","🇫🇷"],"Courchevel":["Francja","🇫🇷"],"Chamonix":["Francja","🇫🇷"],"Val Gardena":["Włochy","🇮🇹"],"Alta Badia":["Włochy","🇮🇹"],"Madonna di Campiglio":["Włochy","🇮🇹"],"Bormio":["Włochy","🇮🇹"],"Val di Fassa":["Włochy","🇮🇹"],"Cortina d'Ampezzo":["Włochy","🇮🇹"],"Kronplatz":["Włochy","🇮🇹"],"St. Moritz":["Szwajcaria","🇨🇭"],"Adelboden":["Szwajcaria","🇨🇭"],"Wengen":["Szwajcaria","🇨🇭"],"Crans-Montana":["Szwajcaria","🇨🇭"],"Lenzerheide":["Szwajcaria","🇨🇭"],"Gosau":["Austria","🇦🇹"],"Flachau":["Austria","🇦🇹"],"Kitzbühel":["Austria","🇦🇹"],"Schladming":["Austria","🇦🇹"],"Saalbach":["Austria","🇦🇹"],"Kranjska Gora":["Słowenia","🇸🇮"],"Jasná":["Słowacja","🇸🇰"],"Soldeu":["Andora","🇦🇩"],"Kvitfjell":["Norwegia","🇳🇴"],"Åre":["Szwecja","🇸🇪"]};
+const safeText=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const TYPE={o:"Odprawa techniczna",t:"Oficjalny trening",k:"Kwalifikacje",p:"Seria próbna",c:"Pierwsza seria konkursowa",d:"Konkurs (godziny wkrótce)"};
+// data|miasto|zawody|godzinaTyp~uwaga,...
+let RAW=`2026-12-12|Notodden|ICOC|10:00p,10:45c
+2026-12-12|Notodden|FC|12:30p,13:45c
+2026-12-12|Titisee-Neustadt|PS|10:00k,15:40c
+2026-12-12|Titisee-Neustadt|LPS|13:00c
+2026-12-12|Ruka|COC|10:30p,11:30c
+2026-12-13|Ruka|COC|10:30p,11:30c
+2026-12-13|Titisee-Neustadt|LPS|13:00c~„40” z soboty
+2026-12-13|Titisee-Neustadt|PS|15:30c~„50” z soboty
+2026-12-17|Seefeld|AC|18:00o
+2026-12-17|Seefeld|LAC|18:00o
+2026-12-17|Engelberg|PS|18:00o
+2026-12-17|Engelberg|LPS|18:00o
+2026-12-18|Engelberg|LPS|10:30t,12:15k
+2026-12-18|Engelberg|PS|15:00t,17:00k
+2026-12-18|Seefeld|AC|12:15t,13:45p,15:15c
+2026-12-18|Seefeld|LAC|12:15t,13:45p,15:15c
+2026-12-18|Predazzo|COC|20:30o
+2026-12-19|Seefeld|AC|08:30p,09:50c
+2026-12-19|Seefeld|LAC|08:30p,09:50c
+2026-12-19|Predazzo|COC|09:00t,17:00p,17:50c
+2026-12-19|Engelberg|LPS|12:15p,13:15c
+2026-12-19|Engelberg|PS|16:00c
+2026-12-20|Predazzo|COC|08:30p,09:20c
+2026-12-20|Engelberg|LPS|12:00k,13:30c
+2026-12-20|Engelberg|PS|16:00c~„50” z soboty
+2026-12-27|Engelberg|COC|10:30o,13:30t,14:30p,15:30c
+2026-12-27|Oberstdorf|PS|18:00o
+2026-12-27|Oberstdorf|LPS|18:00o
+2026-12-28|Oberstdorf|PS|09:00t,17:45k
+2026-12-28|Oberstdorf|LPS|11:30t,13:30k,15:15c
+2026-12-28|Engelberg|COC|11:00p,12:00c
+2026-12-29|Oberstdorf|PS|15:00p,16:30c
+2026-12-30|Garmisch-Partenkirchen|LPS|17:00o
+2026-12-30|Garmisch-Partenkirchen|PS|17:00o
+2026-12-31|Garmisch-Partenkirchen|PS|08:30t,16:30k
+2026-12-31|Garmisch-Partenkirchen|LPS|10:45t,12:15k,14:00c
+2027-01-01|Innsbruck|PS|11:00o
+2027-01-01|Innsbruck|LPS|11:00o
+2027-01-01|Garmisch-Partenkirchen|PS|15:00p,16:30c
+2027-01-02|Innsbruck|PS|09:00t,17:45k
+2027-01-02|Innsbruck|LPS|11:45t,13:30k,15:30c
+2027-01-03|Innsbruck|PS|15:00p,16:30c
+2027-01-04|Bischofshofen|LPS|14:00o,16:00t
+2027-01-04|Bischofshofen|PS|18:00o
+2027-01-05|Bischofshofen|PS|09:30t,16:40k
+2027-01-05|Bischofshofen|LPS|12:15k,14:15c
+2027-01-06|Bischofshofen|PS|15:00p,16:30c
+2027-01-07|Chaux-Neuve|AC|18:00o
+2027-01-07|Chaux-Neuve|LAC|18:00o
+2027-01-08|Chaux-Neuve|AC|10:45t,14:30c
+2027-01-08|Chaux-Neuve|LAC|10:45t,14:30c
+2027-01-08|Ljubno|LPS|19:00o
+2027-01-09|Bischofshofen|COC|10:00o,14:00t,15:00p,16:00c
+2027-01-09|Bischofshofen|ICOC|10:00o,11:00t,11:45p,12:30c
+2027-01-09|Chaux-Neuve|AC|10:30c
+2027-01-09|Chaux-Neuve|LAC|10:30c
+2027-01-09|Ljubno|LPS|11:00t,13:00k,14:30c
+2027-01-10|Bischofshofen|COC|09:00k,10:00c
+2027-01-10|Bischofshofen|ICOC|12:00p,12:45c
+2027-01-10|Ljubno|LPS|13:00k,14:30c
+2027-01-13|Zhangjiakou|COC|04:00o,08:00t,08:45p,09:30c
+2027-01-13|Zhangjiakou|ICOC|04:00o,11:00t,11:30p,12:15c
+2027-01-14|Zhangjiakou|COC|02:30c
+2027-01-14|Zhangjiakou|ICOC|03:30c
+2027-01-14|Zhangjiakou|LPS|06:00o,09:00t,11:00k
+2027-01-15|Zhangjiakou|LPS|07:30p,08:30c
+2027-01-15|Zakopane|PS|11:00o,15:15t,17:15k
+2027-01-15|Sapporo|COC|12:00o
+2027-01-16|Sapporo|COC|01:00t,02:00p,03:00c
+2027-01-16|Zhangjiakou|LPS|07:00k,08:30c
+2027-01-16|Klingenthal|FC|14:30o,16:00t,17:00p,18:00c
+2027-01-16|Zakopane|PS|15:00p~drużynowy,16:00c~drużynowy
+2027-01-17|Sapporo|COC|02:00p,03:00c
+2027-01-17|Zakopane|PS|15:00p,16:00c
+2027-01-17|Klingenthal|FC|16:00p,17:00c
+2027-01-17|Otepää|MSJ|18:00o~kobiety
+2027-01-18|Zao|LPS|09:00o
+2027-01-18|Otepää|MSJ|14:00t~kobiety,16:30o~mężczyźni
+2027-01-19|Zao|LPS|05:00t,07:00k,08:15c
+2027-01-19|Otepää|MSJ|14:00t~kobiety,16:30t~mężczyźni
+2027-01-20|Zao|LPS|06:45k,08:15c
+2027-01-20|Otepää|MSJ|13:30t~mężczyźni,16:30p~kobiety,17:30c~kobiety
+2027-01-21|Sapporo|PS|11:00o
+2027-01-21|Sapporo|LPS|11:00o
+2027-01-21|Otepää|MSJ|13:30t~kobiety,16:00p~mężczyźni,17:30c~mężczyźni
+2027-01-22|Sapporo|LPS|00:30t,02:30k,08:30c
+2027-01-22|Sapporo|PS|04:15t,06:45k
+2027-01-22|Otepää|MSJ|13:30t~mężczyźni,16:30p~druż. kobiet,17:15c~druż. kobiet
+2027-01-23|Sapporo|PS|05:30c~mikst,08:15c
+2027-01-23|Szczyrk|FC|08:00o,10:00t,11:00p,12:00c
+2027-01-23|Otepää|MSJ|15:30p~druż. mężczyzn,16:30c~druż. mężczyzn
+2027-01-24|Sapporo|PS|01:30k,03:00c
+2027-01-24|Szczyrk|FC|09:30p,10:45c
+2027-01-24|Otepää|MSJ|10:00p~mikst,11:00c~mikst
+2027-01-28|Willingen|LPS|18:00o
+2027-01-28|Willingen|PS|18:00o
+2027-01-29|Willingen|LPS|10:00t
+2027-01-29|Willingen|PS|12:15t,14:15k,16:10c~mikst
+2027-01-29|Lillehammer|ICOC|17:00o
+2027-01-29|Rasnov|FC|19:00o
+2027-01-29|Lillehammer|COC|19:00o
+2027-01-30|Rasnov|FC|08:30t,10:30c
+2027-01-30|Lillehammer|ICOC|09:00t,09:45p,10:30c
+2027-01-30|Lillehammer|COC|12:30t,13:30p,14:30c
+2027-01-30|Willingen|LPS|11:45k,13:45c
+2027-01-30|Willingen|PS|16:10c
+2027-01-31|Rasnov|FC|09:00p,10:00c
+2027-01-31|Lillehammer|ICOC|09:00p,10:00c
+2027-01-31|Lillehammer|COC|12:30p,13:30c
+2027-01-31|Willingen|LPS|13:15c~„40” z soboty
+2027-01-31|Willingen|PS|16:05c~„50” z soboty
+2027-02-05|Lake Placid|LPS|17:00o,21:30t,23:00c
+2027-02-05|Lake Placid|PS|17:00o
+2027-02-05|Villach|FC|19:00o
+2027-02-05|Kranj|COC|19:00o
+2027-02-06|Lake Placid|PS|01:00t,14:30k,16:00c
+2027-02-06|Villach|FC|09:00t,10:00p,11:00c
+2027-02-06|Kranj|ICOC|09:30t,10:15p,11:15c
+2027-02-07|Lake Placid|PS|?d~mikst
+2027-02-07|Lake Placid|LPS|?d~mikst
+2027-02-06|Kranj|COC|15:00t,16:00p,17:00c
+2027-02-07|Villach|FC|09:00p,10:00c
+2027-02-07|Kranj|ICOC|09:00p,09:45c
+2027-02-07|Kranj|COC|13:00p,14:00c
+2027-02-11|Lahti|LPS|?d
+2027-02-12|Lahti|LPS|?d
+2027-02-13|Lahti|PS|?d~drużynowy
+2027-02-14|Lahti|PS|?d
+2027-02-18|Vikersund|LPS|?d~loty
+2027-02-20|Vikersund|PS|?d~loty
+2027-02-20|Villach|LPS|?d
+2027-02-21|Vikersund|PS|?d~loty
+2027-02-21|Villach|LPS|?d
+2027-02-25|Falun|MS|?d~drużynowy pań
+2027-02-26|Falun|MS|?d~indywidualny pań
+2027-02-27|Falun|MS|?d~mikst
+2027-02-28|Falun|MS|?d~indywidualny mężczyzn
+2027-03-04|Falun|MS|?d~drużynowy mężczyzn
+2027-03-05|Falun|MS|?d~indywidualny pań
+2027-03-06|Falun|MS|?d~indywidualny mężczyzn
+2027-03-13|Oslo|PS|?d
+2027-03-13|Oslo|LPS|?d
+2027-03-14|Oslo|PS|?d
+2027-03-14|Oslo|LPS|?d
+2027-03-19|Planica|PS|?d~loty
+2027-03-20|Planica|PS|?d~loty, drużynowy
+2027-03-20|Planica|LPS|?d~loty
+2027-03-21|Planica|PS|?d~loty`;
+
+// grupowanie: data + miejscowość
+let groups=[];
+function buildJ(raw){const G={};
+raw.split("\n").filter(l=>l.trim()).forEach(l=>{const[d,city,comp,s]=l.split("|");const k=d+"|"+city;const g=G[k]=G[k]||{d,city,items:[]};
+ s.split(/,(?=[\d?])/).forEach(x=>{const[a,note]=x.split("~");const q=a[0]==="?";g.items.push({time:q?"—":a.slice(0,5),t:q?a[1]:a[5],comp,note})})});
+const gr=Object.values(G).map(g=>({...g,items:g.items.filter(i=>i.t!=="o")})).filter(g=>g.items.length);
+gr.forEach(g=>g.items.sort((a,b)=>a.time<b.time?-1:1));
+gr.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.items[0].time<b.items[0].time?-1:1);groups=gr}
+buildJ(RAW);
+
+const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Warsaw"}).format(new Date());
+let target;
+const fmt=d=>new Date(d+"T12:00:00").toLocaleDateString(LOC[lang],{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+let sel=new Set(["PS"]),showPast=false;
+const LOC={pl:"pl-PL",en:"en-GB",de:"de-DE"};
+const A="<a href=\"https://www.skijumping.pl/kalendarz-kibica\">skijumping.pl/kalendarz-kibica</a>";
+const L10={
+ pl:{h1:"Kalendarz narciarski",today:"Dziś",next:"Najbliższe",count:n=>n+" zawodów",past0:"Minione",past1:"Minione",empty:"Brak zawodów dla wybranych filtrów.",s_today:"Dziś są skoki! Poniżej dzisiejszy dzień.",s_next:d=>"Dziś bez skoków. Najbliższy dzień ze skokami: "+d+".",s_none:"Brak nadchodzących zawodów dla wybranych filtrów.",foot:"Godziny w czasie polskim. Dane: "+A+"."},
+ en:{h1:"Ski calendar",today:"Today",next:"Next",count:n=>n+" events",past0:"Past",past1:"Past",empty:"No events for the selected filters.",s_today:"Ski jumping today! Today's events are shown below.",s_next:d=>"No ski jumping today. Next event day: "+d+".",s_none:"No upcoming events for the selected filters.",foot:"Times are shown in Polish time. Source: "+A+"."},
+ de:{h1:"Ski-Kalender",today:"Heute",next:"Als Nächstes",count:n=>n+" Wettbewerbe",past0:"Vergangene",past1:"Vergangene",empty:"Keine Wettbewerbe für die gewählten Filter.",s_today:"Heute wird gesprungen! Unten der heutige Tag.",s_next:d=>"Heute kein Skispringen. Nächster Wettkampftag: "+d+".",s_none:"Keine kommenden Wettbewerbe für die gewählten Filter.",foot:"Zeiten in polnischer Ortszeit. Quelle: "+A+"."}
+};
+let lang="pl";try{lang=localStorage.getItem("lang")||"pl"}catch(e){}
+if(!L10[lang])lang="pl";
+const T=(k,a)=>{const v=L10[lang][k];return typeof v==="function"?v(a):v};
+const ix=()=>lang==="en"?0:1;
+const CNX={PS:["World Cup","Weltcup"],LPS:["Women's World Cup","Damen-Weltcup"],COC:["Continental Cup","Continental Cup"],ICOC:["Women's Intercontinental Cup","Damen-Intercontinental-Cup"],FC:["FIS Cup","FIS Cup"],AC:["Alpen Cup","Alpencup"],LAC:["Women's Alpen Cup","Alpencup Damen"],MSJ:["Junior World Championships","Junioren-WM"],MS:["World Championships","Weltmeisterschaften"]};
+const TYX={o:["Technical meeting","Technische Besprechung"],t:["Official training","Offizielles Training"],k:["Qualification","Qualifikation"],p:["Trial round","Probedurchgang"],c:["First competition round","1. Wettkampfdurchgang"],d:["Competition (times TBA)","Wettkampf (Zeiten folgen)"]};
+const CY={"Norwegia":["Norway","Norwegen"],"Niemcy":["Germany","Deutschland"],"Finlandia":["Finland","Finnland"],"Austria":["Austria","Österreich"],"Szwajcaria":["Switzerland","Schweiz"],"Włochy":["Italy","Italien"],"Francja":["France","Frankreich"],"Słowenia":["Slovenia","Slowenien"],"Chiny":["China","China"],"Polska":["Poland","Polen"],"Japonia":["Japan","Japan"],"Estonia":["Estonia","Estland"],"Rumunia":["Romania","Rumänien"],"USA":["USA","USA"],"Szwecja":["Sweden","Schweden"],"Słowacja":["Slovakia","Slowakei"],"Andora":["Andorra","Andorra"]};
+const NT={"drużynowy":["team","Team"],"mikst":["mixed","Mixed"],"loty":["ski flying","Skifliegen"],"kobiety":["women","Damen"],"mężczyźni":["men","Herren"],"druż. kobiet":["women's team","Damen-Team"],"druż. mężczyzn":["men's team","Herren-Team"],"drużynowy pań":["women's team","Damen-Team"],"drużynowy mężczyzn":["men's team","Herren-Team"],"indywidualny pań":["women's individual","Damen Einzel"],"indywidualny mężczyzn":["men's individual","Herren Einzel"]};
+const cn=k=>lang==="pl"?COMP[k]:CNX[k][ix()];
+const ty=k=>lang==="pl"?TYPE[k]:TYX[k][ix()];
+const cy=p=>lang==="pl"?p:(CY[p]?CY[p][ix()]:p);
+const nt=s=>lang==="pl"?s:s.split(", ").map(p=>NT[p]?NT[p][ix()]:p.replace(" z soboty",lang==="en"?" from Saturday":" vom Samstag")).join(", ");
+function setLang(l,first){lang=l;try{localStorage.setItem("lang",l)}catch(e){}
+ document.documentElement.lang=l;const LB={pl:["Zawody","Terminarz"],en:["Competitions","Schedule"],de:["Wettbewerbe","Zeitplan"]}[l];document.getElementById("lb1").textContent=LB[0];document.getElementById("lb2").textContent=LB[1];document.getElementById("h1").textContent=T("h1");document.title=T("h1");
+ document.querySelector("footer").innerHTML=(tab==="alp"?FOOT2[lang]:T("foot"));
+ const b=document.getElementById("lang");b.innerHTML="";
+ ["pl","en","de"].forEach(c=>{const x=document.createElement("button");x.className="chip"+(c===l?" on":"");x.textContent=c.toUpperCase();x.onclick=()=>setLang(c);b.appendChild(x)});
+ buildTabs();chips();render(first)}
+
+
+const AW='<a href="https://en.wikipedia.org/wiki/2026%E2%80%9327_FIS_Alpine_Ski_World_Cup">Wikipedia</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>';
+const AP='<a href="https://www.fis-ski.com/DB/alpine-skiing/calendar-results.html?categorycode=WC&amp;seasoncode=2027&amp;sectorcode=AL">FIS</a>';
+const FOOT2={pl:'Terminarz Pucharu Świata 2026/27: '+AW+' (wybrane i przekształcone dane). Godziny wpisywane ręcznie, w czasie polskim. Brak godziny oznacza, że nie dodano jej do kalendarza. Aktualny program: '+AP+'.',en:'2026/27 World Cup dates: '+AW+' (selected and adapted data). Times are added manually and shown in Polish time. A missing time has not been entered. Official programme: '+AP+'.',de:'Weltcup-Termine 2026/27: '+AW+' (ausgewählte, bearbeitete Daten). Uhrzeiten sind manuell eingetragen und werden in polnischer Zeit angezeigt. Fehlende Zeiten wurden nicht eingetragen. Offizielles Programm: '+AP+'.'};
+
+const DISC={SL:['Slalom','Slalom','Slalom'],GS:['Gigant','Giant slalom','Riesenslalom'],SG:['Super-G','Super-G','Super-G'],DH:['Zjazd','Downhill','Abfahrt'],MS:['Mistrzostwa Świata','World Championships','Weltmeisterschaften']};
+const GEN={M:['Mężczyźni','Men','Herren'],W:['Kobiety','Women','Damen'],X:['Mężczyźni i kobiety','Men and women','Herren und Damen']};
+const GAB={M:['M','M','H'],W:['K','W','D'],X:['M+K','M+W','H+D']};
+const L3=o=>o[{pl:0,en:1,de:2}[lang]];
+const fmtR=(d,e)=>{if(!e||e===d)return fmt(d);try{return new Intl.DateTimeFormat(LOC[lang],{day:'numeric',month:'long',year:'numeric'}).formatRange(new Date(d+'T12:00:00'),new Date(e+'T12:00:00'))}catch(x){return fmt(d)+' – '+fmt(e)}};
+// start|koniec|miejsce|M/W/X|konkurencje
+let ARAW=`2026-12-11|2026-12-13|Beaver Creek|W|DH,DH,SG
+2026-12-12|2026-12-13|Val d'Isère|M|GS,SL
+2026-12-18|2026-12-19|Val Gardena|M|SG,DH
+2026-12-18|2026-12-20|St. Moritz|W|SG,SG,GS
+2026-12-20|2026-12-21|Alta Badia|M|GS,SL
+2026-12-22|2026-12-22|Courchevel|W|SL
+2026-12-23|2026-12-23|Madonna di Campiglio|M|SL
+2026-12-28|2026-12-29|Bormio|M|DH,SG
+2026-12-28|2026-12-29|Gosau|W|GS,SL
+2027-01-02|2027-01-03|Kranjska Gora|M|GS,SL
+2027-01-04|2027-01-05|Flachau|W|GS,SL
+2027-01-07|2027-01-10|Val di Fassa|W|DH,SG
+2027-01-09|2027-01-10|Adelboden|M|GS,SL
+2027-01-13|2027-01-17|Cortina d'Ampezzo|W|DH,SG
+2027-01-15|2027-01-17|Wengen|M|SG,DH,SL
+2027-01-19|2027-01-19|Kronplatz|W|GS
+2027-01-22|2027-01-24|Kitzbühel|M|SG,DH,SL
+2027-01-23|2027-01-24|Jasná|W|GS,SL
+2027-01-26|2027-01-27|Schladming|M|GS,SL
+2027-01-29|2027-01-30|Kranjska Gora|W|GS,SL
+2027-01-30|2027-01-30|Chamonix|M|SL
+2027-02-01|2027-02-14|Crans-Montana|X|MS
+2027-02-20|2027-02-21|Garmisch-Partenkirchen|M|DH,SG
+2027-02-20|2027-02-21|Lenzerheide|W|SG,SG
+2027-02-24|2027-02-28|Garmisch-Partenkirchen|W|DH
+2027-02-27|2027-02-28|Saalbach|M|DH,SG
+2027-03-06|2027-03-07|Soldeu|W|GS,SL
+2027-03-06|2027-03-07|Kvitfjell|M|DH,SG
+2027-03-09|2027-03-13|Kvitfjell|W|DH,SG
+2027-03-13|2027-03-13|Åre|M|GS,SL
+2027-03-20|2027-03-20|Sun Valley|X|DH
+2027-03-21|2027-03-21|Sun Valley|X|SG
+2027-03-23|2027-03-23|Sun Valley|W|GS
+2027-03-24|2027-03-24|Sun Valley|M|GS
+2027-03-25|2027-03-25|Sun Valley|X|SL`;
+let AGR=[],AOV={};
+function buildA(raw){const AG={};raw.split('\n').filter(l=>l.trim()).forEach(l=>{const[d,e,city,g,ds]=l.split('|');const k=d+'|'+city;const o=AG[k]=AG[k]||{d,e,city,items:[]};ds.split(',').forEach(x=>o.items.push({g,x}))});
+AGR=Object.values(AG).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
+buildA(ARAW);
+let selD=new Set(['SL','GS','SG','DH','MS']),selG=new Set(['M','W']);
+let tab='jump';
+const _chips=chips,_render=render;
+chips=function(){tab==='alp'?chipsA():_chips()};
+render=function(f){tab==='alp'?renderA():_render(f)};
+(function(){const bar=document.createElement("header");bar.className="bar";const inn=document.createElement("div");inn.className="in";inn.append(document.getElementById("h1"),document.getElementById("lang"));bar.appendChild(inn);document.body.prepend(bar);const nav=document.createElement("nav");nav.className="tabs";nav.innerHTML='<div class="in" id="tabs"></div>';bar.after(nav);
+const m=document.querySelector("main");const lab=id=>{const d=document.createElement("div");d.className="label";d.id=id;return d};
+const panel=document.createElement("section");panel.className="panel";panel.append(lab("lb1"),document.getElementById("chips"),document.querySelector(".tools"));
+m.insertBefore(panel,document.getElementById("list"));m.insertBefore(lab("lb2"),document.getElementById("list"))})();
+
+// ===== interakcje i nowe funkcje =====
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,D=x=>RM?0:x,EZ='cubic-bezier(.2,.8,.2,1)';
+let ordM=['PS','LPS','MS'],ordX=['COC','ICOC','FC','AC','LAC','MSJ'],ordD=['SL','GS','SG','DH','MS'],desc=false,moreOpen=false,cn0=0;
+const setO={M:v=>ordM=v,X:v=>ordX=v,D:v=>ordD=v};
+const SORT={pl:['Najwcześniej','Najpóźniej'],en:['Earliest','Latest'],de:['Früheste','Späteste']};
+const FAB={pl:'Dziś',en:'Today',de:'Heute'};
+const MORE={pl:['Więcej','Mniej'],en:['More categories','Fewer categories'],de:['Mehr Kategorien','Weniger Kategorien']};
+const addD=(d,k)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+k);return x.toLocaleDateString('en-CA')};
+const sd=d=>new Date(d+'T12:00:00').toLocaleDateString(LOC[lang],{weekday:'short',day:'numeric',month:'numeric'});
+function aev(g){const days=[];for(let d=g.d;d<=g.e;d=addD(d,1))days.push(d);const o=Math.max(days.length-g.items.length,0);
+ return g.items.map((i,k)=>{const ms=i.x==='MS',date=ms?null:days[Math.min(o+k,days.length-1)],ov=date&&AOV[date+'|'+g.city+'|'+i.x+'|'+i.g];
+ const tm=Array.isArray(ov)&&ov.length>0&&ov.length<=2&&ov.every(t=>typeof t==='string'&&/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(t))?ov:null;
+ return{...i,date,tm}})}
+
+function flip(fn){const L=$('#list'),o=new Map();[...L.children].forEach(c=>c.dataset.key&&o.set(c.dataset.key,c.getBoundingClientRect().top));fn();
+ [...L.children].forEach(c=>{if(!c.dataset.key)return;const t=o.get(c.dataset.key);
+  if(t==null)c.animate({opacity:[0,1],transform:['translateY(10px)','none']},{duration:D(300),easing:EZ});
+  else{const dy=t-c.getBoundingClientRect().top;if(dy)c.animate({transform:[`translateY(${dy}px)`,'none']},{duration:D(380),easing:EZ})}})}
+function tgl(d){const from=d.getBoundingClientRect().height;d._a&&d._a.cancel();const op=!d.open||d.classList.contains('closing');
+ d.classList.toggle('closing',!op);if(op)d.open=true;
+ const to=op?d.getBoundingClientRect().height:d.firstChild.offsetHeight+(d.offsetHeight-d.clientHeight);
+ const a=d._a=d.animate({height:[from+'px',to+'px']},{duration:D(320),easing:EZ});
+ a.onfinish=()=>{if(!op){d.open=false;d.classList.remove('closing')}d._a=null}}
+function card(key,cls,open,head,body){const d=document.createElement('details');d.dataset.key=key;d.className=cls;d.open=open;
+ d.innerHTML=`<summary>${head}</summary><div class="list">${body}</div>`;d.firstChild.onclick=e=>{e.preventDefault();tgl(d)};return d}
+function cnt(n){const el=$('#count');if(RM){el.textContent=T('count',n);cn0=n;return}
+ const f=cn0,t0=performance.now();cancelAnimationFrame(cnt.r);
+ const st=now=>{const p=Math.min(1,(now-t0)/450);cn0=Math.round(f+(n-f)*(1-Math.pow(1-p,3)));el.textContent=T('count',cn0);if(p<1)cnt.r=requestAnimationFrame(st)};cnt.r=requestAnimationFrame(st)}
+function fin(n){cnt(n);$('#past').textContent=showPast?T('past1'):T('past0');$('#sort span').textContent=SORT[lang][desc?1:0];$('#fab span').textContent=FAB[lang];$('#past').classList.toggle('on',showPast);$('#past').setAttribute('aria-pressed',showPast);updInfo();
+ if(!n)$('#list').innerHTML='<div class="empty">'+T('empty')+'</div>'}
+function updMore(){const b=$('#moreBtn');if(!b)return;const n=ordX.filter(k=>sel.has(k)).length;b.querySelector('span').textContent=MORE[lang][moreOpen?1:0]+(n?' ('+n+')':'')}
+function chipEl(label,set,k,grp){const b=document.createElement('button');b.className='chip mag'+(set.has(k)?' on':'');b.textContent=label;b.dataset.k=k;b.dataset.grp=grp;
+ b.onclick=()=>{if(b._d){b._d=0;return}flip(()=>{set.has(k)?set.delete(k):set.add(k);render()});b.classList.toggle('on',set.has(k));updMore()};
+ if(setO[grp])drag(b);return b}
+function drag(b){b.onpointerdown=e=>{if(e.button)return;const p=b.parentNode,r0=b.getBoundingClientRect(),gx=e.clientX-r0.left,gy=e.clientY-r0.top,x0=e.clientX,y0=e.clientY;let on=0;
+ const place=e=>{b.style.transform='';const r=b.getBoundingClientRect();b.style.transform=`translate(${e.clientX-gx-r.left}px,${e.clientY-gy-r.top}px)`};
+ const mv=e=>{if(!on){if(Math.hypot(e.clientX-x0,e.clientY-y0)<7)return;on=b._d=1;b.classList.add('drg')}
+  place(e);const sib=[...p.children].filter(c=>c!==b&&c.dataset.grp===b.dataset.grp);
+  const hit=sib.find(c=>{const q=c.getBoundingClientRect();return e.clientX>q.left&&e.clientX<q.right&&e.clientY>q.top&&e.clientY<q.bottom});
+  if(hit){const o=new Map(sib.map(c=>[c,c.getBoundingClientRect()])),kids=[...p.children],after=kids.indexOf(hit)>kids.indexOf(b);
+   p.insertBefore(b,after?hit.nextSibling:hit);
+   sib.forEach(c=>{const n=c.getBoundingClientRect(),a=o.get(c),dx=a.left-n.left,dy=a.top-n.top;if(dx||dy)c.animate({transform:[`translate(${dx}px,${dy}px)`,'none']},{duration:D(220),easing:EZ})});place(e)}};
+ const up=()=>{document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up);document.removeEventListener('pointercancel',up);
+  if(!on)return;const t=b.style.transform;b.classList.remove('drg');b.style.transform='';b.animate({transform:[t,'none']},{duration:D(220),easing:EZ});
+  setO[b.dataset.grp]([...p.children].filter(c=>c.dataset.grp===b.dataset.grp).map(c=>c.dataset.k));
+  setTimeout(()=>b._d=0,60)};
+ document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)}}
+
+function chips(){const c=$('#chips'),c2=$('#chips2');c.innerHTML='';c2.innerHTML='';$('#mw').style.display='';
+ ordM.forEach(k=>c.appendChild(chipEl(cn(k),sel,k,'M')));
+ const b=document.createElement('button');b.id='moreBtn';b.className='chip mag more';b.setAttribute('aria-expanded',moreOpen);
+ b.innerHTML='<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3 8h10"/><path class="v" d="M8 3v10"/></svg><span></span>';
+ b.onclick=()=>{moreOpen=!moreOpen;b.setAttribute('aria-expanded',moreOpen);$('#mw').classList.toggle('open',moreOpen);updMore()};c.appendChild(b);
+ ordX.forEach(k=>c2.appendChild(chipEl(cn(k),sel,k,'X')));$('#mw').classList.toggle('open',moreOpen);updMore()}
+function chipsA(){const c=$('#chips');c.innerHTML='';$('#chips2').innerHTML='';$('#mw').style.display='none';
+ ordD.forEach(k=>c.appendChild(chipEl(L3(DISC[k]),selD,k,'D')));
+ const br=document.createElement('div');br.style.flexBasis='100%';c.appendChild(br);
+ ['M','W'].forEach(k=>c.appendChild(chipEl(L3(GEN[k]),selG,k,'G')))}
+
+const FLAG={Norwegia:'no',Niemcy:'de',Finlandia:'fi',Austria:'at',Szwajcaria:'ch',Włochy:'it',Francja:'fr',Słowenia:'si',Chiny:'cn',Polska:'pl',Japonia:'jp',Estonia:'ee',Rumunia:'ro',USA:'us',Szwecja:'se',Słowacja:'sk',Andora:'ad'};
+function flagImg(country){
+ const c=FLAG[country]||'un';let art='';
+ const stripes=(a,b,d)=>`<rect width="18" height="4" fill="${a}"/><rect y="4" width="18" height="4" fill="${b}"/><rect y="8" width="18" height="4" fill="${d}"/>`;
+ switch(c){
+  case 'ch':art='<rect width="18" height="12" fill="#d52b1e"/><path d="M7 2h4v3h3v3h-3v3H7V8H4V5h3z" fill="#fff"/>';break;
+  case 'de':art=stripes('#111','#dd0000','#ffce00');break;
+  case 'at':art=stripes('#ed2939','#fff','#ed2939');break;
+  case 'pl':art='<rect width="18" height="6" fill="#fff"/><rect y="6" width="18" height="6" fill="#dc143c"/>';break;
+  case 'no':art='<rect width="18" height="12" fill="#ba0c2f"/><path d="M5 0h3v12H5zM0 4.5h18v3H0z" fill="#fff"/><path d="M5.8 0h1.4v12H5.8zM0 5.3h18v1.4H0z" fill="#00205b"/>';break;
+  case 'fi':art='<rect width="18" height="12" fill="#fff"/><path d="M5 0h3v12H5zM0 4.5h18v3H0z" fill="#003580"/>';break;
+  case 'se':art='<rect width="18" height="12" fill="#006aa7"/><path d="M5 0h2.5v12H5zM0 4.5h18v2.5H0z" fill="#fecc00"/>';break;
+  case 'it':art=stripes('#009246','#fff','#ce2b37');break;
+  case 'fr':art='<rect width="6" height="12" fill="#002395"/><rect x="6" width="6" height="12" fill="#fff"/><rect x="12" width="6" height="12" fill="#ed2939"/>';break;
+  case 'si':art=stripes('#fff','#005da4','#ed1c24');break;
+  case 'sk':art=stripes('#fff','#0b4ea2','#ee1c25');break;
+  case 'ee':art=stripes('#4891d9','#111','#fff');break;
+  case 'ro':art='<rect width="6" height="12" fill="#002b7f"/><rect x="6" width="6" height="12" fill="#fcd116"/><rect x="12" width="6" height="12" fill="#ce1126"/>';break;
+  case 'jp':art='<rect width="18" height="12" fill="#fff"/><circle cx="9" cy="6" r="3.5" fill="#bc002d"/>';break;
+  case 'cn':art='<rect width="18" height="12" fill="#de2910"/><path d="M3 2l.7 1.5 1.6.1-1.2 1 .4 1.6L3 5.3 1.5 6.2l.4-1.6-1.2-1 1.6-.1z" fill="#ffde00"/>';break;
+  case 'us':art='<rect width="18" height="12" fill="#fff"/><path d="M0 0h18v1H0zm0 2h18v1H0zm0 2h18v1H0zm0 2h18v1H0zm0 2h18v1H0zm0 2h18v1H0z" fill="#b22234"/><rect width="8" height="6.5" fill="#3c3b6e"/>';break;
+  case 'ad':art='<rect width="6" height="12" fill="#10069f"/><rect x="6" width="6" height="12" fill="#ffed00"/><rect x="12" width="6" height="12" fill="#d50032"/>';break;
+  default:art='<rect width="18" height="12" fill="#eee"/>';
+ }
+ return `<svg class="flag" viewBox="0 0 18 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${art}</svg>`
+}
+function render(){const L=$('#list');L.innerHTML='';let n=0;
+ target=(groups.find(g=>g.d>=today&&g.items.some(i=>sel.has(i.comp)))||{}).d;
+ $('#sub').textContent=target?(target===today?T('s_today'):T('s_next',fmt(target))):T('s_none');
+ (desc?[...groups].reverse():groups).forEach(g=>{const items=g.items.filter(i=>sel.has(i.comp));if(!items.length)return;
+  const past=g.d<today;if(past&&!showPast)return;n++;
+  const[cpl,flag]=CC[g.city]||['',''],isT=g.d===target,comps=[...new Set(items.map(i=>cn(i.comp)))];
+  const badge=isT?`<span class="badge ${g.d===today?'':'next'}">${g.d===today?T('today'):T('next')}</span>`:'';
+  L.appendChild(card(g.d+'|'+g.city,isT?'today':past?'past':'',isT,
+   `<div class="datecol"><b>${g.d.slice(8,10)}</b><span>${new Date(g.d+'T12:00:00').toLocaleDateString(LOC[lang],{month:'short'}).replace('.','').toUpperCase()}</span></div><div class="eventcol"><div class="top"><span class="city">${flagImg(cpl)} ${safeText(g.city)}${cpl?', '+safeText(cy(cpl)):''}</span><span class="status">${badge}<span class="chev">›</span></span></div><div class="tags">${comps.map(c=>`<span class="tag">${c}</span>`).join('')}</div></div>`,
+   items.map(i=>`<div class="row ${i.t==='c'?'c':''}"><span class="time">${i.time}</span><span class="what">${ty(i.t)}<small>${cn(i.comp)}${i.note?' · '+safeText(nt(i.note)):''}</small></span></div>`).join('')))});
+ fin(n)}
+function renderA(){const L=$('#list');L.innerHTML='';let n=0;
+ const ok=g=>aev(g).filter(i=>selD.has(i.x)&&(i.g==='X'?(selG.has('M')||selG.has('W')):selG.has(i.g)));
+ const vis=AGR.filter(g=>ok(g).length),tg=vis.find(g=>g.e>=today);
+ $('#sub').textContent=tg?(tg.d<=today?T('s_today'):T('s_next',fmtR(tg.d,tg.e))):T('s_none');
+ (desc?[...vis].reverse():vis).forEach(g=>{const past=g.e<today;if(past&&!showPast)return;n++;
+  const alias={"Val d'Isere":"Val d'Isère","Val Gardena/Gröden":"Val Gardena"};
+  const[cpl,flag]=CC[alias[g.city]||g.city]||['',''],isT=g===tg,live=g.d<=today&&today<=g.e;
+  const key=i=>(i.date||g.d)+(i.tm?i.tm[0]:''),items=ok(g).sort((a,b)=>key(a)<key(b)?-1:1);
+  const badge=isT?`<span class="badge ${live?'':'next'}">${live?T('today'):T('next')}</span>`:'',ds=[...new Set(items.map(i=>L3(DISC[i.x])))];
+  L.appendChild(card(g.d+'|'+g.city,isT?'today':past?'past':'',isT,
+   `<div class="datecol"><b>${g.d.slice(8,10)}</b><span>${new Date(g.d+'T12:00:00').toLocaleDateString(LOC[lang],{month:'short'}).replace('.','').toUpperCase()}</span></div><div class="eventcol"><div class="top"><span class="city">${flagImg(cpl)} ${safeText(g.city)}${cpl?', '+safeText(cy(cpl)):''}</span><span class="status">${badge}<span class="chev">›</span></span></div><div class="tags">${ds.map(c=>`<span class="tag">${c}</span>`).join('')}</div></div>`,
+   items.map(i=>`<div class="row"><span class="time w2">${i.tm?i.tm.join(' · '):'—'}</span><span class="what">${L3(DISC[i.x])}<small>${L3(GEN[i.g])} · ${i.date?sd(i.date):fmtR(g.d,g.e)}</small></span></div>`).join('')))});
+ fin(n)}
+
+function moveInd(){const on=$('.tab.on'),i=$('.ind');if(on&&i){i.style.width=on.offsetWidth+'px';i.style.transform=`translateX(${on.offsetLeft}px)`}}
+const slide=d=>['list','chips','sub'].forEach(id=>$('#'+id).animate({transform:[`translateX(${d*36}px)`,'none'],opacity:[0,1]},{duration:D(300),easing:EZ}));
+function buildTabs(){const b=$('#tabs');const lab={pl:['Skoki narciarskie','Narciarstwo alpejskie'],en:['Ski jumping','Alpine skiing'],de:['Skispringen','Ski Alpin']}[lang];
+ if(!b.querySelector('.ind')){const ind=document.createElement('i');ind.className='ind';b.appendChild(ind);
+  ['jump','alp'].forEach(k=>{const x=document.createElement('button');x.className='tab';x.dataset.k=k;
+   x.onclick=()=>{if(tab===k)return;const dir=k==='alp'?1:-1;tab=k;setLang(lang);slide(dir)};b.insertBefore(x,ind)})}
+ b.querySelectorAll('.tab').forEach((x,i)=>{x.textContent=lab[i];x.classList.toggle('on',x.dataset.k===tab)});moveInd()}
+
+(function(){
+ const mw=document.createElement('div');mw.className='mw';mw.id='mw';mw.innerHTML='<div><div class="chips" id="chips2"></div></div>';$('#chips').after(mw);
+ const tb=document.createElement('span');tb.className='tb';
+ tb.innerHTML='<button id="sort" class="mag"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg><span></span></button>';
+ const pb=$('#past');pb.classList.add('mag');tb.appendChild(pb);$('.tools').appendChild(tb);
+ $('#sort').onclick=function(){desc=!desc;this.classList.toggle('d',desc);flip(()=>render())};
+ $('#past').onclick=()=>{showPast=!showPast;flip(()=>render())};
+ const fab=document.createElement('button');fab.id='fab';fab.className='fab mag';
+ fab.innerHTML='<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 16V4M5 9l5-5 5 5"/></svg><span></span>';
+ fab.onclick=()=>{const t=$('#list details.today')||$('#list details');if(t){if(!t.open)tgl(t);t.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})}};
+ document.body.appendChild(fab);
+ document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;
+  const sp=e.target.closest&&e.target.closest('details,.panel');if(sp){const r=sp.getBoundingClientRect();sp.style.setProperty('--mx',e.clientX-r.left+'px');sp.style.setProperty('--my',e.clientY-r.top+'px')}
+  const dg=$('.drg');document.querySelectorAll('.mag').forEach(m=>{if(dg||RM){m.style.translate='';return}
+   const r=m.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+   if(Math.abs(dx)<r.width/2+24&&Math.abs(dy)<r.height/2+24)m.style.translate=dx*.25+'px '+dy*.35+'px';else if(m.style.translate)m.style.translate=''})});
+ addEventListener('resize',moveInd);addEventListener('load',moveInd);
+const fabWatch=()=>{const todayRow=$('#list details.today'),far=!todayRow||todayRow.getBoundingClientRect().top < -80||todayRow.getBoundingClientRect().top > innerHeight+40;$('#fab').classList.toggle('visible',far)};
+addEventListener('scroll',fabWatch,{passive:true});addEventListener('resize',fabWatch);setTimeout(fabWatch,0);
+
+})();
+const UPD={pl:{c:'Dane zapisano',ch:'ostatnia zmiana',chg:'Ostatnie zmiany',bad:'Uwaga: automatyczna aktualizacja nie działa, dane mogą być nieaktualne.'},en:{c:'Data saved',ch:'last change',chg:'Recent changes',bad:'Warning: automatic update is not working, data may be outdated.'},de:{c:'Daten gespeichert',ch:'letzte Änderung',chg:'Letzte Änderungen',bad:'Achtung: Automatische Aktualisierung funktioniert nicht, Daten evtl. veraltet.'}};
+const BACKUP={pl:'Dane zapasowe z 12.12.2026. Godziny mogą być nieaktualne.',en:'Backup from 12 Dec 2026. Times may be out of date.',de:'Sicherung vom 12.12.2026. Zeiten können veraltet sein.'};
+let META=null, AMETA=null;
+const fmtTs=t=>{try{return new Date(t).toLocaleString(LOC[lang],{timeZone:'Europe/Warsaw',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return t}};
+const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function updInfo(){let el=$('#upd');if(!el){el=document.createElement('div');el.id='upd';el.className='upd';$('footer').after(el)}
+ if(tab==='alp'){
+  const u={pl:['Terminarz zapisano','Dane zapasowe. Terminarz może być nieaktualny.'],en:['Calendar saved','Backup dates may be out of date.'],de:['Termine gespeichert','Ersatztermine können veraltet sein.']}[lang];
+  el.textContent=AMETA&&AMETA.checked?u[0]+': '+fmtTs(AMETA.checked):u[1];el.className='upd'+(AMETA&&AMETA.checked?'':' warn');return}
+ if(!META||!META.checked){el.textContent=BACKUP[lang];el.className='upd warn';return}
+ const u=UPD[lang],bad=META.status!=='ok',ch=Array.isArray(META.changes)?META.changes:[];
+ el.className='upd'+(bad?' warn':'');
+ el.innerHTML=(bad?u.bad+'<br>':'')+u.c+': '+fmtTs(META.checked)+(META.changed?' · '+u.ch+': '+fmtTs(META.changed):'')
+  +(ch.length?'<details><summary>'+u.chg+' ('+ch.length+')</summary><ul>'+ch.slice(0,15).map(c=>'<li>'+esc(c.text)+'</li>').join('')+'</ul></details>':'')}
+setLang(lang,true);
+fetch('dane.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
+ const L=v=>Array.isArray(v)?v.join('\n'):(v||'');
+ if(L(j.jump).trim()){buildJ(L(j.jump));RAW=L(j.jump);META=j}
+ if(L(j.alpine).trim()){buildA(L(j.alpine));ARAW=L(j.alpine);AMETA=j.alpineMeta||null}
+ if(AMETA&&typeof j.alpineTimes==='object'&&j.alpineTimes)AOV=j.alpineTimes;setLang(lang)}).catch(()=>{});
+</script>
+</body>
+</html>
