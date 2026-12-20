@@ -1,0 +1,94 @@
+name: Aktualizuj kalendarz narciarski
+
+on:
+  schedule:
+    - cron: '0 10 * * *'
+      timezone: Europe/Warsaw
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: aktualizacja-kalendarza-narciarskiego
+  cancel-in-progress: false
+
+jobs:
+  kalendarz:
+    if: github.ref_name == github.event.repository.default_branch
+    name: Sprawdź terminarze i przygotuj stronę
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: read
+    outputs:
+      blad_zrodla: ${{ steps.aktualizacja.outcome == 'failure' }}
+      publikuj: ${{ steps.zapis.outputs.publikuj }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Zainstaluj parser HTML
+        run: python -m pip install -r requirements.txt
+      - name: Sprawdź kalendarze
+        id: aktualizacja
+        continue-on-error: true
+        env:
+          AKTUALIZACJA_SKOKOW: ${{ vars.AKTUALIZACJA_SKOKOW }}
+        run: python aktualizuj.py
+      - name: Zapisz tylko zmianę danych
+        id: zapis
+        run: |
+          if [ -f strona/dane.json ]; then
+            git add -- strona/dane.json
+          fi
+          if git diff --cached --quiet; then
+            echo 'Dane bez zmian. Nie tworzę commita.'
+            if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+              echo 'publikuj=tak' >> "$GITHUB_OUTPUT"
+            fi
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Zaktualizuj kalendarz narciarski'
+          git push origin "HEAD:$GITHUB_REF"
+          echo 'publikuj=tak' >> "$GITHUB_OUTPUT"
+      - name: Sprawdź ustawienia GitHub Pages
+        if: steps.zapis.outputs.publikuj == 'tak'
+        uses: actions/configure-pages@v5
+      - name: Przygotuj tylko katalog strony do publikacji
+        if: steps.zapis.outputs.publikuj == 'tak'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: strona
+
+  publikacja:
+    name: Opublikuj na GitHub Pages
+    needs: kalendarz
+    if: needs.kalendarz.outputs.publikuj == 'tak'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.wdrozenie.outputs.page_url }}
+    steps:
+      - name: Opublikuj pliki z tego uruchomienia
+        id: wdrozenie
+        uses: actions/deploy-pages@v4
+
+  blad_zrodla:
+    name: Zgłoś błąd źródła
+    needs: kalendarz
+    if: ${{ !cancelled() && needs.kalendarz.outputs.blad_zrodla == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Pokaż informację o błędzie
+        run: |
+          echo 'Sprawdź krok „Sprawdź kalendarze”. Nie zastąpiono ostatniego zapisu z niedziałającego źródła.'
+          exit 1
