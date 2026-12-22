@@ -36,6 +36,7 @@ jobs:
         continue-on-error: true
         env:
           AKTUALIZACJA_SKOKOW: ${{ vars.AKTUALIZACJA_SKOKOW }}
+          THESPORTSDB_API_KEY: ${{ secrets.THESPORTSDB_API_KEY }}
         run: python aktualizuj.py
       - name: Zapisz tylko zmianę danych
         id: zapis
