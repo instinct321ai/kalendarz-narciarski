@@ -508,7 +508,8 @@ function setLang(l,first){lang=l;try{localStorage.setItem("lang",l)}catch(e){}
 
 const AW='<a href="https://en.wikipedia.org/wiki/2026%E2%80%9327_FIS_Alpine_Ski_World_Cup">Wikipedia</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>';
 const AP='<a href="https://www.fis-ski.com/DB/alpine-skiing/calendar-results.html?categorycode=WC&amp;seasoncode=2027&amp;sectorcode=AL">FIS</a>';
-const FOOT2={pl:'Terminarz Pucharu Świata 2026/27: '+AW+' (wybrane i przekształcone dane). Godziny wpisywane ręcznie, w czasie polskim. Brak godziny oznacza, że nie dodano jej do kalendarza. Aktualny program: '+AP+'.',en:'2026/27 World Cup dates: '+AW+' (selected and adapted data). Times are added manually and shown in Polish time. A missing time has not been entered. Official programme: '+AP+'.',de:'Weltcup-Termine 2026/27: '+AW+' (ausgewählte, bearbeitete Daten). Uhrzeiten sind manuell eingetragen und werden in polnischer Zeit angezeigt. Fehlende Zeiten wurden nicht eingetragen. Offizielles Programm: '+AP+'.'};
+const ATS='<a href="https://www.thesportsdb.com/">TheSportsDB</a>';
+const FOOT2={pl:'Terminarz Pucharu Świata 2026/27: '+AW+' (wybrane i przekształcone dane). Godziny w czasie polskim. Pierwsze przejazdy: '+ATS+' (testowo) lub wpisy ręczne. Drugi przejazd tylko przy wpisie ręcznym. Kreska oznacza brak godziny w kalendarzu. Oficjalny program: '+AP+'.',en:'2026/27 World Cup dates: '+AW+' (selected and adapted data). Times are shown in Polish time. First runs: '+ATS+' (trial) or manual entries. Second runs are added manually only. A dash means no time is listed. Official programme: '+AP+'.',de:'Weltcup-Termine 2026/27: '+AW+' (ausgewählte, bearbeitete Daten). Uhrzeiten in polnischer Zeit. Erste Läufe: '+ATS+' (Testbetrieb) oder manuelle Einträge. Zweite Läufe werden nur manuell eingetragen. Ein Strich bedeutet, dass keine Uhrzeit eingetragen ist. Offizielles Programm: '+AP+'.'};
 
 const DISC={SL:['Slalom','Slalom','Slalom'],GS:['Gigant','Giant slalom','Riesenslalom'],SG:['Super-G','Super-G','Super-G'],DH:['Zjazd','Downhill','Abfahrt'],MS:['Mistrzostwa Świata','World Championships','Weltmeisterschaften']};
 const GEN={M:['Mężczyźni','Men','Herren'],W:['Kobiety','Women','Damen'],X:['Mężczyźni i kobiety','Men and women','Herren und Damen']};
@@ -629,6 +630,7 @@ const FLAG={Norwegia:'no',Niemcy:'de',Finlandia:'fi',Austria:'at',Szwajcaria:'ch
 function flagImg(country){
  const c=FLAG[country]||'un';let art='';
  const stripes=(a,b,d)=>`<rect width="18" height="4" fill="${a}"/><rect y="4" width="18" height="4" fill="${b}"/><rect y="8" width="18" height="4" fill="${d}"/>`;
+ const columns=(a,b,d)=>[a,b,d].map((color,i)=>`<rect x="${i*6}" width="6" height="12" fill="${color}"/>`).join('');
  switch(c){
   case 'ch':art='<rect width="18" height="12" fill="#d52b1e"/><path d="M7 2h4v3h3v3h-3v3H7V8H4V5h3z" fill="#fff"/>';break;
   case 'de':art=stripes('#111','#dd0000','#ffce00');break;
@@ -637,16 +639,16 @@ function flagImg(country){
   case 'no':art='<rect width="18" height="12" fill="#ba0c2f"/><path d="M5 0h3v12H5zM0 4.5h18v3H0z" fill="#fff"/><path d="M5.8 0h1.4v12H5.8zM0 5.3h18v1.4H0z" fill="#00205b"/>';break;
   case 'fi':art='<rect width="18" height="12" fill="#fff"/><path d="M5 0h3v12H5zM0 4.5h18v3H0z" fill="#003580"/>';break;
   case 'se':art='<rect width="18" height="12" fill="#006aa7"/><path d="M5 0h2.5v12H5zM0 4.5h18v2.5H0z" fill="#fecc00"/>';break;
-  case 'it':art=stripes('#009246','#fff','#ce2b37');break;
-  case 'fr':art='<rect width="6" height="12" fill="#002395"/><rect x="6" width="6" height="12" fill="#fff"/><rect x="12" width="6" height="12" fill="#ed2939"/>';break;
+  case 'it':art=columns('#009246','#fff','#ce2b37');break;
+  case 'fr':art=columns('#002395','#fff','#ed2939');break;
   case 'si':art=stripes('#fff','#005da4','#ed1c24');break;
   case 'sk':art=stripes('#fff','#0b4ea2','#ee1c25');break;
   case 'ee':art=stripes('#4891d9','#111','#fff');break;
-  case 'ro':art='<rect width="6" height="12" fill="#002b7f"/><rect x="6" width="6" height="12" fill="#fcd116"/><rect x="12" width="6" height="12" fill="#ce1126"/>';break;
+  case 'ro':art=columns('#002b7f','#fcd116','#ce1126');break;
   case 'jp':art='<rect width="18" height="12" fill="#fff"/><circle cx="9" cy="6" r="3.5" fill="#bc002d"/>';break;
   case 'cn':art='<rect width="18" height="12" fill="#de2910"/><path d="M3 2l.7 1.5 1.6.1-1.2 1 .4 1.6L3 5.3 1.5 6.2l.4-1.6-1.2-1 1.6-.1z" fill="#ffde00"/>';break;
   case 'us':art='<rect width="18" height="12" fill="#fff"/><path d="M0 0h18v1H0zm0 2h18v1H0zm0 2h18v1H0zm0 2h18v1H0zm0 2h18v1H0zm0 2h18v1H0z" fill="#b22234"/><rect width="8" height="6.5" fill="#3c3b6e"/>';break;
-  case 'ad':art='<rect width="6" height="12" fill="#10069f"/><rect x="6" width="6" height="12" fill="#ffed00"/><rect x="12" width="6" height="12" fill="#d50032"/>';break;
+  case 'ad':art=columns('#10069f','#ffed00','#d50032');break;
   default:art='<rect width="18" height="12" fill="#eee"/>';
  }
  return `<svg class="flag" viewBox="0 0 18 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${art}</svg>`
