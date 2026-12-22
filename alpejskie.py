@@ -44,10 +44,11 @@ def clean(node, discard='sup, style'):
 
 
 def first_cells(row, spans):
-    # W tabeli ta sama miejscowość i adnotacja mogą obejmować kilka wierszy.
+    # Czytamy tylko kolumny do pierwszego pola wyniku (może oznaczać odwołanie).
+    # Dalsze kolumny nie opisują terminarza i mogą mieć inne rozpiętości komórek.
     cells = iter(row.find_all(['td', 'th'], recursive=False))
     values, slot, width = [], 0, 0
-    while slot < 10:
+    while slot < 6:
         cell = next(cells, None) if width == 0 and slot not in spans else None
         if slot in spans:
             old, left = spans.pop(slot)
