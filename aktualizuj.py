@@ -197,7 +197,7 @@ def main():
     if not args.skip_alpine:
         try:
             html = args.alpine_html.read_text(encoding='utf-8') if args.alpine_html else alpejskie.download()
-            alpejskie.update(data, html, args.manual, now)
+            failures += alpejskie.update(data, html, args.manual, now)
         except (OSError, ValueError, AttributeError, TypeError, KeyError) as error:
             print(f'Alpejskie: ostatnie dane alpejskie zostają bez zmian. {error}', file=sys.stderr)
             failures += 1
