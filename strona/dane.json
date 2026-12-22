@@ -304,12 +304,51 @@
     "2027-03-25|2027-03-25|Sun Valley|M|SL",
     "2027-03-25|2027-03-25|Sun Valley|W|SL"
   ],
-  "alpineTimes": {},
+  "alpineTimes": {
+    "2026-12-22|Courchevel|SL|W": [
+      "17:45"
+    ],
+    "2026-12-23|Madonna di Campiglio|SL|M": [
+      "17:45"
+    ],
+    "2026-12-28|Bormio|DH|M": [
+      "11:30"
+    ],
+    "2026-12-28|Gosau|GS|W": [
+      "10:00"
+    ],
+    "2026-12-29|Bormio|SG|M": [
+      "11:30"
+    ],
+    "2026-12-29|Gosau|SL|W": [
+      "10:00"
+    ],
+    "2027-01-02|Kranjska Gora|GS|M": [
+      "10:00"
+    ],
+    "2027-01-03|Kranjska Gora|SL|M": [
+      "10:00"
+    ],
+    "2027-01-04|Flachau|GS|W": [
+      "17:45"
+    ]
+  },
   "alpineMeta": {
     "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_FIS_Alpine_Ski_World_Cup",
     "license": "https://creativecommons.org/licenses/by-sa/4.0/",
     "season": "2026/27",
     "blockedTimes": [],
-    "checked": "2026-12-20T18:18:36Z"
+    "sportsDbTimeKeys": [
+      "2026-12-22|Courchevel|SL|W",
+      "2026-12-23|Madonna di Campiglio|SL|M",
+      "2026-12-28|Bormio|DH|M",
+      "2026-12-28|Gosau|GS|W",
+      "2026-12-29|Bormio|SG|M",
+      "2026-12-29|Gosau|SL|W",
+      "2027-01-02|Kranjska Gora|GS|M",
+      "2027-01-03|Kranjska Gora|SL|M",
+      "2027-01-04|Flachau|GS|W"
+    ],
+    "checked": "2026-12-22T19:33:33Z"
   }
 }
